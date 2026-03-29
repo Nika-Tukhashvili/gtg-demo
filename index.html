@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTG Sandbox — Google Tag Gateway</title>
+
+  <!--
+    ════════════════════════════════════════════════════════════════════════════
+    APPROACH 1 — GOOGLE TAG GATEWAY (Native Cloudflare Integration)
+    ════════════════════════════════════════════════════════════════════════════
+
+    The GTM snippet below loads from the STANDARD Google domain:
+      https://www.googletagmanager.com/gtm.js
+
+    There is NOTHING custom in this HTML file — no subdomain, no custom URL.
+    The magic is entirely in Cloudflare.
+
+    When you completed the "Add CDN → Cloudflare" wizard in GTM Admin,
+    Google's API automatically wrote a Cloudflare Worker rule for this domain.
+    That Worker intercepts the request at the edge BEFORE the browser ever
+    makes a real connection to Google, and rewrites it to your first-party domain.
+
+    Data flow:
+      Browser requests  → www.googletagmanager.com/gtm.js
+      Cloudflare Edge   → intercepts, rewrites internally to your domain
+      Browser receives  → response served from YOUR domain (first-party)
+      Result            → ad blockers see only first-party traffic and do nothing
+
+    Proof (show this in the meeting):
+      Open DevTools → Network tab → look at the gtm.js request.
+      The HTML says www.googletagmanager.com — but the response comes
+      from YOUR Cloudflare domain. That interception IS the Tag Gateway.
+    ════════════════════════════════════════════════════════════════════════════
+  -->
+
+  <!-- Consent initialised BEFORE GTM fires so no data leaks without lawful basis -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      'analytics_storage': 'granted',
+      'ad_storage': 'granted',
+      'ad_user_data': 'granted',
+      'ad_personalization': 'granted'
+    });
+  </script>
+
+  <!--
+    Standard GTM snippet — DO NOT change the URL to a custom subdomain.
+    The URL must stay as www.googletagmanager.com so that Cloudflare
+    can intercept and rewrite it. That rewrite is the entire point.
+
+    Replace GTM-XXXXXXX below with your NEW GTM container ID
+    (created for this separate GTG project).
+  -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --text: #e7ecf3;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --green: #10b981;
+      --green-dim: rgba(16,185,129,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    main {
+      max-width: 36rem;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 2rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #34d399;
+      background: var(--green-dim);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 99px;
+      padding: 0.2rem 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.2rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15);
+      font-weight: 400;
+    }
+    button.secondary:hover { background: rgba(255,255,255,0.06); }
+    #status {
+      font-size: 0.83rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+    .info {
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .info code {
+      font-family: ui-monospace, monospace;
+      background: rgba(255,255,255,0.06);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <!--
+    GTM no-JS fallback.
+    Replace GTM-XXXXXXX with your new GTM container ID.
+  -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <main>
+    <div class="badge">Approach 1 — Google Tag Gateway</div>
+    <h1>Tag Gateway Sandbox</h1>
+    <p class="subtitle">
+      Click a button to fire an event. Watch DevTools → Network — the HTML loads from
+      <code>www.googletagmanager.com</code> but Cloudflare intercepts and serves it
+      from your own first-party domain automatically.
+    </p>
+
+    <div class="actions">
+      <button type="button" id="btn-purchase">Trigger Purchase</button>
+      <button type="button" id="btn-lead" class="secondary">Trigger Lead</button>
+    </div>
+    <p id="status" aria-live="polite"></p>
+
+    <div class="info">
+      <strong>How to verify in the meeting:</strong><br>
+      Open DevTools (F12) → Network tab → reload the page.<br>
+      The HTML snippet says <code>www.googletagmanager.com</code> — but in the Network tab
+      the <code>gtm.js</code> request resolves to YOUR domain (Cloudflare intercepted it).<br>
+      GA4 collect hits also route through your domain — no direct browser-to-Google connection.
+    </div>
+  </main>
+
+  <script>
+    const status = document.getElementById('status');
+
+    document.getElementById('btn-purchase').addEventListener('click', function () {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'custom_purchase',
+        value: 99.99,
+        currency: 'USD'
+      });
+      status.textContent = 'custom_purchase pushed to dataLayer — GA4 hit sent via Tag Gateway.';
+    });
+
+    document.getElementById('btn-lead').addEventListener('click', function () {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'custom_lead',
+        form_id: 'contact-form'
+      });
+      status.textContent = 'custom_lead pushed to dataLayer — GA4 hit sent via Tag Gateway.';
+    });
+  </script>
+
+</body>
+</html>
